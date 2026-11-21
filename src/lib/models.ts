@@ -30,11 +30,11 @@ export const models: Model[] = [
   },
   {
     provider: 'google',
-    key: 'gemini-4-hydrogen',
-    id: 'Gemini 4 Hydrogen',
-    input: 1.5,
-    input_cached: 0.075,
-    output: 7.5,
+    key: 'gemini-4-neon',
+    id: 'Gemini 4 Neon',
+    input: 3,
+    input_cached: 0.15,
+    output: 15,
     // 5,000 search queries per month free, then $14/1000
     search_cost: 0,
   },
