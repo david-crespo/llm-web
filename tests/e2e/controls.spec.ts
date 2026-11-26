@@ -6,6 +6,7 @@ import {
   newChat,
   assistantMessages,
   loadingPlaceholder,
+  messageInput,
   selectChat,
   selectModel,
   selectedModel,
@@ -132,6 +133,49 @@ test('OpenAI: Think changes preserve the response chain across reloads', async (
       { role: 'user', content: 'four' },
     ],
   ])
+})
+
+test('the next message can be drafted while a response loads', async ({ page }) => {
+  const openai = await mockOpenAI(page, { reply: (u) => `Reply: ${u}` })
+  await setKeysThroughSettings(page, { openai: 'sk-test' })
+  const sendButton = page.getByRole('button', { name: 'Send' })
+
+  await send(page, 'first')
+  await expect(loadingPlaceholder(page)).toBeVisible()
+
+  await messageInput(page).fill('second')
+  await expect(sendButton).toBeDisabled()
+  // The shortcut must not send, or clear the draft, while loading.
+  await messageInput(page).press('ControlOrMeta+Enter')
+  await expect(messageInput(page)).toHaveValue('second')
+  expect(openai.calls()).toBe(1)
+
+  openai.completeRequest('first')
+  await expect(assistantMessages(page)).toContainText('Reply: first')
+  await expect(sendButton).toBeEnabled()
+  await messageInput(page).press('ControlOrMeta+Enter')
+  await expect(messageInput(page)).toHaveValue('')
+  await expect.poll(openai.calls).toBe(2)
+  openai.completeRequest('second')
+  await expect(assistantMessages(page).last()).toContainText('Reply: second')
+})
+
+test('a draft typed while loading stays editable after the response fails', async ({ page }) => {
+  await mockOpenAI(page)
+  await setKeysThroughSettings(page, { openai: 'sk-test' })
+
+  await send(page, 'first')
+  await expect(loadingPlaceholder(page)).toBeVisible()
+  await messageInput(page).fill('draft')
+
+  // Stopping leaves the chat in the error state.
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await expect(assistantMessages(page)).toContainText('Stopped by user')
+
+  await expect(page.getByRole('button', { name: 'Send' })).toBeDisabled()
+  await expect(messageInput(page)).toBeEditable()
+  await messageInput(page).fill('draft, edited')
+  await expect(messageInput(page)).toHaveValue('draft, edited')
 })
 
 test('Stop cancels an in-flight response and gates the input', async ({ page }) => {

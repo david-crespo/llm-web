@@ -50,6 +50,13 @@
   // chip. Deriving both from `message` means edit/fork repopulate correctly.
   const composer = $derived(splitComposer(message))
 
+  // The textarea stays editable while a response loads or after an error, so
+  // the next message can be drafted (and a draft isn't locked in by a failure).
+  // Only sending waits.
+  const canSend = $derived(
+    !chatState.isCurrentLoading && !chatState.lastMessageIsError && !!message.trim(),
+  )
+
   function handlePaste(e: ClipboardEvent) {
     const text = e.clipboardData?.getData('text/plain') ?? ''
     if (text.length < PASTE_COLLAPSE_CHARS) return
@@ -132,17 +139,14 @@
           target.style.height = `${Math.min(target.scrollHeight, 200)}px`
         }}
         onpaste={handlePaste}
-        onkeydown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && onSend()}
-        placeholder={chatState.isCurrentLoading
-          ? 'Waiting for response…'
-          : chatState.lastMessageIsError
+        onkeydown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && canSend && onSend()}
+        placeholder={chatState.lastMessageIsError
             ? 'Regen or fork to continue after error'
             : 'Type a message (⌘+Enter to send)'}
         class="w-full resize-none overflow-y-auto rounded border border-edge px-3 py-2"
         style="min-height: 42px; max-height: 200px;"
         rows="1"
         aria-label="Message"
-        disabled={chatState.isCurrentLoading || chatState.lastMessageIsError}
       ></textarea>
     </div>
 
@@ -215,7 +219,7 @@
 
       <button
         onclick={onSend}
-        disabled={chatState.isCurrentLoading || !message.trim() || chatState.lastMessageIsError}
+        disabled={!canSend}
         class="shrink-0 rounded bg-btn-primary px-4 py-2 text-white hover:bg-btn-primary-hover disabled:bg-btn-disabled"
       >
         Send
