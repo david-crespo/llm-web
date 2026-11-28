@@ -18,6 +18,16 @@ export type Model = {
 export const models: Model[] = [
   {
     provider: 'google',
+    key: 'gemini-4-neon',
+    id: 'Gemini 4 Neon',
+    input: 3,
+    input_cached: 0.15,
+    output: 15,
+    // 5,000 search queries per month free, then $14/1000
+    search_cost: 0,
+  },
+  {
+    provider: 'google',
     key: 'gemini-4-carbon',
     id: 'Gemini 4 Carbon',
     input: 2,
@@ -25,16 +35,6 @@ export const models: Model[] = [
     output: 10,
     // Introductory pricing through November 30, 2026; doubles to 4/20/0.20
     // starting December 1, 2026.
-    // 5,000 search queries per month free, then $14/1000
-    search_cost: 0,
-  },
-  {
-    provider: 'google',
-    key: 'gemini-4-neon',
-    id: 'Gemini 4 Neon',
-    input: 3,
-    input_cached: 0.15,
-    output: 15,
     // 5,000 search queries per month free, then $14/1000
     search_cost: 0,
   },
