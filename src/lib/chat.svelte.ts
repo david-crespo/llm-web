@@ -578,7 +578,13 @@ export class ChatManager {
 
     const model = models.find((m) => m.id === pending.modelId)
     const cost = model ? getCost(model, response.tokens, response.searches) : 0
-    const timeMs = Date.now() - Date.parse(pending.startedAt)
+    // Provider timestamps are whole seconds, so the client clock is the better
+    // measure unless the answer sat unfetched for longer than a poll interval.
+    const clientMs = Date.now() - Date.parse(pending.startedAt)
+    const timeMs =
+      response.timeMs !== undefined && clientMs - response.timeMs > POLL_INTERVAL_MS
+        ? response.timeMs
+        : clientMs
 
     const assistantMessage: ChatMessage = {
       role: 'assistant',
@@ -753,6 +759,9 @@ async function boot() {
     }
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => chatState.resumePending(true))
+      // Switching back from another app or window while the tab stayed visible
+      // fires focus without visibilitychange.
+      window.addEventListener('focus', () => chatState.resumePending(true))
     }
   } catch (error) {
     console.error('Failed to initialize chat storage:', error)

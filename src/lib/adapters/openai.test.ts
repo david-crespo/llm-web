@@ -94,6 +94,8 @@ test('preserves reasoning summaries from a response', async () => {
   responses.retrieve.mockResolvedValue({
     id: 'saved-response',
     status: 'completed',
+    created_at: 1000,
+    completed_at: 1042,
     output_text: 'final answer',
     reasoning: { effort: 'high' },
     output: [
@@ -124,6 +126,7 @@ test('preserves reasoning summaries from a response', async () => {
     response: {
       content: 'final answer',
       reasoning: 'First thought.\n\nSecond thought.\n\nAfter searching.',
+      timeMs: 42_000,
       provider: { type: 'openai', responseId: 'saved-response', initialEffort: 'high' },
     },
   })

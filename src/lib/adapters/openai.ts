@@ -170,6 +170,11 @@ function parseResponse(response: Response): ModelResponse {
       .join('\n\n'),
     tokens,
     stop_reason: response.status || 'completed',
+    // Timestamps are Unix seconds. completed_at is only present when status is
+    // "completed".
+    timeMs: response.completed_at
+      ? (response.completed_at - response.created_at) * 1000
+      : undefined,
     searches: searches || undefined,
     sources,
     citations,

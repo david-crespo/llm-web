@@ -21,6 +21,9 @@ export type ModelResponse = {
   citations?: InlineCitation[]
   searchQueries?: string[]
   provider?: ProviderData
+  /** Generation time from provider timestamps. A background job can finish long
+   * before the browser fetches the answer, making client elapsed time too high. */
+  timeMs?: number
 }
 
 export type ChatInput = {

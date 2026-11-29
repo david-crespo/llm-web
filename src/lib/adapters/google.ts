@@ -56,7 +56,7 @@ export class GoogleAdapter implements Adapter {
       { fetchOptions: { signal } },
     )
 
-    return { provider: 'google', id: interaction.id, durable: true }
+    return { provider: 'google', id: interaction.id, durable: true, createdAt: interaction.created }
   }
 
   async poll(job: JobHandle, signal?: AbortSignal): Promise<PollResult> {
@@ -85,7 +85,7 @@ export class GoogleAdapter implements Adapter {
       // Both terminal states can carry useful output steps.
       case 'completed':
       case 'incomplete':
-        return { kind: 'final', response: parseInteraction(interaction) }
+        return { kind: 'final', response: parseInteraction(interaction, job.createdAt) }
       default:
         return { kind: 'failed', error: `Unsupported interaction status: ${interaction.status}` }
     }
@@ -100,7 +100,10 @@ function isNotFound(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'status' in error && error.status === 404
 }
 
-function parseInteraction(interaction: Interactions.Interaction): ModelResponse {
+function parseInteraction(
+  interaction: Interactions.Interaction,
+  createdAt?: string,
+): ModelResponse {
   const steps = interaction.steps ?? []
 
   const reasoning = steps
@@ -177,6 +180,12 @@ function parseInteraction(interaction: Interactions.Interaction): ModelResponse 
     reasoning,
     tokens,
     stop_reason: interaction.status || 'completed',
+    // On a finished interaction both `created` and `updated` are the finish
+    // time, so the start has to come from the create call.
+    timeMs:
+      createdAt && interaction.updated
+        ? Date.parse(interaction.updated) - Date.parse(createdAt)
+        : undefined,
     searches: searches || undefined,
     sources,
     citations,

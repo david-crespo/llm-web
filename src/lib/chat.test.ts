@@ -112,3 +112,36 @@ test('selecting a chat mid-response restores the model and Search of the turn in
   expect(manager.webSearch).toBe(false)
   expect(manager.reasoning).toBe(true)
 })
+
+test('a job fetched long after it finished reports the provider time', async () => {
+  await bootComplete
+  const [model] = models
+  const waitingSince = (msAgo: number): Chat => ({
+    id: 5,
+    createdAt: new Date(),
+    systemPrompt: 'test',
+    messages: [{ role: 'user', content: 'one' }],
+    pending: {
+      job: { provider: model.provider, id: 'job', durable: true },
+      startedAt: new Date(Date.now() - msAgo).toISOString(),
+      modelId: model.id,
+      search: false,
+    },
+  })
+  const response = { content: 'answer', tokens: { input: 0, output: 0 }, stop_reason: 'completed' }
+  vi.mocked(getAdapter).mockReturnValue({
+    start: async () => ({ provider: model.provider, id: 'job', durable: true }),
+    poll: async () => ({ kind: 'final', response: { ...response, timeMs: 5000 } }),
+    cancel: async () => {},
+  })
+
+  const stale = waitingSince(60_000)
+  new ChatManager(stale, [stale]).resumePending()
+  await vi.waitFor(() => expect(stale.messages.at(-1)).toMatchObject({ timeMs: 5000 }))
+
+  // Fetched within a poll interval of finishing: the client clock is finer.
+  const fresh = waitingSince(6000)
+  new ChatManager(fresh, [fresh]).resumePending()
+  await vi.waitFor(() => expect(fresh.messages).toHaveLength(2))
+  expect(fresh.messages.at(-1)).not.toMatchObject({ timeMs: 5000 })
+})

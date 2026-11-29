@@ -40,6 +40,9 @@ export type JobHandle = {
   provider: 'openai' | 'google' | 'anthropic'
   id: string
   durable: boolean
+  /** Provider's timestamp for the submission, where the finished job no longer
+   * has it. */
+  createdAt?: string
 }
 
 /** An assistant turn that has been submitted but not yet committed. Persisted on
