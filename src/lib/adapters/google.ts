@@ -171,7 +171,8 @@ function parseInteraction(
   const usage = interaction.usage
   const tokens = {
     input: usage?.total_input_tokens || 0,
-    output: usage?.total_output_tokens || 0,
+    // Thinking is billed at the output rate but reported separately.
+    output: (usage?.total_output_tokens || 0) + (usage?.total_thought_tokens || 0),
     input_cache_hit: usage?.total_cached_tokens || 0,
   }
 
