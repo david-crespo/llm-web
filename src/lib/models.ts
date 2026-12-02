@@ -30,11 +30,9 @@ export const models: Model[] = [
     provider: 'google',
     key: 'gemini-4-carbon',
     id: 'Gemini 4 Carbon',
-    input: 2,
-    input_cached: 0.1,
-    output: 10,
-    // Introductory pricing through November 30, 2026; doubles to 4/20/0.20
-    // starting December 1, 2026.
+    input: 4,
+    input_cached: 0.2,
+    output: 20,
     // 5,000 search queries per month free, then $14/1000
     search_cost: 0,
   },
