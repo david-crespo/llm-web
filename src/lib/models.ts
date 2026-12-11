@@ -65,8 +65,8 @@ export const models: Model[] = [
   },
   {
     provider: 'openai',
-    key: 'gpt-6.2-astra',
-    id: 'GPT-6.2 Astra',
+    key: 'gpt-6.3-astra',
+    id: 'GPT-6.3 Astra',
     input: 8,
     input_cached: 0.4,
     output: 40,
