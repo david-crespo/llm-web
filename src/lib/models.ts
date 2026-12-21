@@ -15,7 +15,26 @@ export type Model = {
   search_cost?: number
 }
 
+/** The first model whose provider has an API key is the default. */
 export const models: Model[] = [
+  {
+    provider: 'anthropic',
+    key: 'claude-opus-5-6',
+    id: 'Claude Opus 5.6',
+    input: 4,
+    input_cached: 0.2,
+    output: 20,
+    search_cost: 0.01,
+  },
+  {
+    provider: 'anthropic',
+    key: 'claude-fable-5-2',
+    id: 'Claude Fable 5.2',
+    input: 8,
+    input_cached: 0.2,
+    output: 40,
+    search_cost: 0.01,
+  },
   {
     provider: 'google',
     key: 'gemini-4-neon',
@@ -35,24 +54,6 @@ export const models: Model[] = [
     output: 20,
     // 5,000 search queries per month free, then $14/1000
     search_cost: 0,
-  },
-  {
-    provider: 'anthropic',
-    key: 'claude-opus-5-5',
-    id: 'Claude Opus 5.5',
-    input: 4,
-    input_cached: 0.2,
-    output: 20,
-    search_cost: 0.01,
-  },
-  {
-    provider: 'anthropic',
-    key: 'claude-fable-5-2',
-    id: 'Claude Fable 5.2',
-    input: 8,
-    input_cached: 0.2,
-    output: 40,
-    search_cost: 0.01,
   },
   {
     provider: 'openai',
