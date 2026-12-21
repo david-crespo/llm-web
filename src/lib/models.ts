@@ -56,6 +56,16 @@ export const models: Model[] = [
     search_cost: 0,
   },
   {
+    provider: 'google',
+    key: 'gemini-helium',
+    id: 'Gemini Helium',
+    input: 1.5,
+    input_cached: 0.075,
+    output: 7.5,
+    // 5,000 search queries per month free, then $14/1000
+    search_cost: 0,
+  },
+  {
     provider: 'openai',
     key: 'gpt-6.2-sol',
     id: 'GPT-6.2 Sol',
