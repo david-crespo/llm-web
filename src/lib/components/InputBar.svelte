@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getAvailableModels } from '#lib/models.svelte.ts'
+  import { getAvailableModels, getDefaultModel } from '#lib/models.svelte.ts'
   import { chatState } from '#lib/chat.svelte.ts'
   import { PASTE_COLLAPSE_CHARS, joinComposer, pasteLabel, splitComposer } from '#lib/paste.ts'
   import ChevronDownIcon from './icons/ChevronDownIcon.svelte'
@@ -22,13 +22,13 @@
   const availableModels = $derived(getAvailableModels())
   const hasAnyKeys = $derived(availableModels.length > 0)
 
-  // Auto-select first model when available models change
+  // Fall back to the default model when available models change
   $effect(() => {
     if (
       availableModels.length > 0 &&
       !availableModels.some((m) => m.key === chatState.selectedModel?.key)
     ) {
-      chatState.selectedModel = availableModels[0]
+      chatState.selectedModel = getDefaultModel()
     }
   })
 

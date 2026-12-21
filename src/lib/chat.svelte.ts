@@ -1,7 +1,7 @@
 import { SvelteDate, SvelteMap } from 'svelte/reactivity'
 import { storage } from '#lib/storage.ts'
 import { mergeHistory } from '#lib/history.ts'
-import { models, getCost, systemBase, getAvailableModels, type Model } from '#lib/models.svelte.ts'
+import { models, getCost, systemBase, getDefaultModel, type Model } from '#lib/models.svelte.ts'
 import { getAdapter, type ModelResponse } from '#lib/adapters/index.ts'
 import {
   scrollToBottom,
@@ -123,7 +123,7 @@ export class ChatManager {
   current: Chat
   history: Chat[]
 
-  selectedModel = $state<Model | undefined>(getAvailableModels().at(0))
+  selectedModel = $state<Model | undefined>(getDefaultModel())
   webSearch = $state(true)
   reasoning = $state(false)
 

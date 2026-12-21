@@ -27,6 +27,12 @@ export function getAvailableModels(): Model[] {
   return models.filter((model) => !!settings.getKey(model.provider))
 }
 
+/** The default model, or the first available one if its provider has no key */
+export function getDefaultModel(): Model | undefined {
+  const available = getAvailableModels()
+  return available.find((model) => model.default) ?? available[0]
+}
+
 export const systemBase = `
 - Answer questions precisely, without much elaboration
 - Write natural, clear prose for a sophisticated reader, without unnecessary

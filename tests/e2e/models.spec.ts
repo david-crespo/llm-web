@@ -25,4 +25,7 @@ test('only providers with a key have their models listed', async ({ page }) => {
   await expect(page.getByLabel('Select model')).toBeEnabled()
   const anthropicIds = models.filter((m) => m.provider === 'anthropic').map((m) => m.id)
   await expect(modelOptions(page)).toHaveText(anthropicIds)
+  await expect(modelOptions(page).and(page.locator(':checked'))).toHaveText(
+    models.find((m) => m.default)!.id,
+  )
 })

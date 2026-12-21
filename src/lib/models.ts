@@ -7,6 +7,7 @@ export type Model = {
   key: string
   /** ID for display and usability purposes */
   id: string
+  default?: true
   // prices
   input: number
   output: number
@@ -15,17 +16,8 @@ export type Model = {
   search_cost?: number
 }
 
-/** The first model whose provider has an API key is the default. */
+/** Picker order: grouped by provider, most expensive first within each. */
 export const models: Model[] = [
-  {
-    provider: 'anthropic',
-    key: 'claude-opus-5-6',
-    id: 'Claude Opus 5.6',
-    input: 4,
-    input_cached: 0.2,
-    output: 20,
-    search_cost: 0.01,
-  },
   {
     provider: 'anthropic',
     key: 'claude-fable-5-2',
@@ -36,14 +28,32 @@ export const models: Model[] = [
     search_cost: 0.01,
   },
   {
-    provider: 'google',
-    key: 'gemini-4-neon',
-    id: 'Gemini 4 Neon',
-    input: 3,
-    input_cached: 0.15,
-    output: 15,
-    // 5,000 search queries per month free, then $14/1000
-    search_cost: 0,
+    provider: 'anthropic',
+    key: 'claude-opus-5-6',
+    id: 'Claude Opus 5.6',
+    input: 4,
+    input_cached: 0.2,
+    output: 20,
+    search_cost: 0.01,
+    default: true,
+  },
+  {
+    provider: 'openai',
+    key: 'gpt-6.3-astra',
+    id: 'GPT-6.3 Astra',
+    input: 8,
+    input_cached: 0.4,
+    output: 40,
+    search_cost: 0.01,
+  },
+  {
+    provider: 'openai',
+    key: 'gpt-6.2-sol',
+    id: 'GPT-6.2 Sol',
+    input: 2,
+    input_cached: 0.1,
+    output: 10,
+    search_cost: 0.01,
   },
   {
     provider: 'google',
@@ -57,6 +67,16 @@ export const models: Model[] = [
   },
   {
     provider: 'google',
+    key: 'gemini-4-neon',
+    id: 'Gemini 4 Neon',
+    input: 3,
+    input_cached: 0.15,
+    output: 15,
+    // 5,000 search queries per month free, then $14/1000
+    search_cost: 0,
+  },
+  {
+    provider: 'google',
     key: 'gemini-helium',
     id: 'Gemini Helium',
     input: 1.5,
@@ -64,23 +84,5 @@ export const models: Model[] = [
     output: 7.5,
     // 5,000 search queries per month free, then $14/1000
     search_cost: 0,
-  },
-  {
-    provider: 'openai',
-    key: 'gpt-6.2-sol',
-    id: 'GPT-6.2 Sol',
-    input: 2,
-    input_cached: 0.1,
-    output: 10,
-    search_cost: 0.01,
-  },
-  {
-    provider: 'openai',
-    key: 'gpt-6.3-astra',
-    id: 'GPT-6.3 Astra',
-    input: 8,
-    input_cached: 0.4,
-    output: 40,
-    search_cost: 0.01,
   },
 ]
