@@ -113,22 +113,13 @@
   $effect(() => {
     if (isDesktop || !chatState.sidebarOpen) return
 
-    // Mobile uses document scrolling so Safari can collapse its toolbar, but the
-    // overlay still needs to freeze the page underneath without losing position.
-    const scrollY = window.scrollY
-    const previousPosition = document.body.style.position
-    const previousTop = document.body.style.top
-    const previousWidth = document.body.style.width
-
-    document.body.style.position = 'fixed'
-    document.body.style.top = `-${scrollY}px`
-    document.body.style.width = '100%'
-
+    // Mobile scrolls the document, so freeze it under the overlay. Don't take the
+    // body out of flow (position: fixed) to do it: that makes WebKit lay out and
+    // paint the whole chat again mid-animation, which stutters on long chats.
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
     return () => {
-      document.body.style.position = previousPosition
-      document.body.style.top = previousTop
-      document.body.style.width = previousWidth
-      window.scrollTo(0, scrollY)
+      root.style.overflow = ''
     }
   })
 </script>
@@ -141,7 +132,7 @@
 
   <!-- Chat history -->
   <div
-    class="flex-1 overflow-y-auto"
+    class="flex-1 overflow-y-auto overscroll-contain"
     role="region"
     aria-label="Chat history"
     bind:this={historyScroller}

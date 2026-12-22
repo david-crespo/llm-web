@@ -135,8 +135,8 @@ export function restoreScroll(top = 0) {
 }
 
 /** Scroll events before the restore runs come from the switch itself: the old
- * chat's offset clamped to the new chat's height, or the mobile sidebar's
- * scroll lock releasing. They aren't the new chat's position. */
+ * chat's offset clamped to the new chat's height. They aren't the new chat's
+ * position. */
 export const isRestoringScroll = () => restoreFrame !== 0
 
 /** The element that scrolls the message list: the list itself on desktop, the

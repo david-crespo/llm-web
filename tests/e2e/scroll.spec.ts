@@ -94,6 +94,27 @@ test('switching chats restores each chat’s scroll position, across reloads', a
   await expect.poll(() => scrollTop(page)).toBe(2500)
 })
 
+test('opening the mobile sidebar leaves the page where it was', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, 'Mobile only')
+  await seedChats(page, [
+    savedChat('long chat', [answer(models[0].id, 'A paragraph of the answer.\n\n'.repeat(100))]),
+  ])
+  await page.goto('/')
+  await selectChat(page, 'long chat')
+  await scrollTo(page, 1000)
+  const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight)
+  const height = await pageHeight()
+
+  // Locking the page by collapsing it makes WebKit lay out the whole chat again
+  // during the slide, which stutters.
+  await openSidebar(page)
+  expect(await scrollTop(page)).toBe(1000)
+  expect(await pageHeight()).toBe(height)
+
+  await page.getByRole('button', { name: 'Close sidebar', exact: true }).click()
+  expect(await scrollTop(page)).toBe(1000)
+})
+
 test('a scroll clamped by a chat switch isn’t saved as the new chat’s offset', async ({ page }) => {
   const paragraphs = (n: number) => answer(models[0].id, 'A paragraph of the answer.\n\n'.repeat(n))
   await seedChats(page, [

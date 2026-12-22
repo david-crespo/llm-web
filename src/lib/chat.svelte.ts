@@ -249,12 +249,10 @@ export class ChatManager {
     if (think !== undefined) this.reasoning = think
   }
 
-  /** Record the current chat's scroll offset. Ignored while the mobile sidebar
-   * is open, because its scroll lock zeroes the document's offset, while a
-   * chat switch is restoring its offset, and for empty chats, which have
-   * nothing to restore. */
+  /** Record the current chat's scroll offset. Ignored while a chat switch is
+   * restoring its offset, and for empty chats, which have nothing to restore. */
   rememberScroll(top: number) {
-    if (this.sidebarOpen || isRestoringScroll() || this.current.messages.length === 0) return
+    if (isRestoringScroll() || this.current.messages.length === 0) return
     this.scrollPositions[this.current.id] = top
   }
 
